@@ -499,7 +499,7 @@
       <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-col md:flex-row md:items-end justify-between gap-3 no-print">
         <div class="flex-1 space-y-1">
           <label class="block text-xs font-bold text-slate-800">URL Hosting Aplikasi (untuk QR Code Lapangan)</label>
-          <input type="url" id="inp-base-url" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-mono text-slate-800" placeholder="https://mpid-suhu.vercel.app" />
+          <input type="url" id="inp-base-url" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-mono text-slate-800" placeholder="https://thermotrack-mpid.vercel.app" />
           <p class="text-[11px] text-slate-500">Setelah file HTML ini di-upload ke GitHub Pages / Vercel / Netlify, masukkan URL-nya di sini agar QR Code langsung membuka laporan bulanan saat di-scan HP di genba.</p>
         </div>
         <div class="flex items-center gap-2 shrink-0">
@@ -827,8 +827,8 @@ Deno.serve(async (req) => {
         geminiKey: "",
         // Tempel Publishable/Anon Key Supabase Anda di bawah sebelum upload ke Vercel agar QR HP otomatis auto-sync
         sbUrl: "https://qiwrzucvbcdjvhnwuygn.supabase.co",
-        sbKey: "",
-        baseUrl: (window.location.protocol === "https:" ? (window.location.origin + window.location.pathname).replace(/\/$/, "") : "https://mpid-suhu-monitor.vercel.app")
+        sbKey: "sb_publishable_AZdqdavTHMNd0_u4UbyJkw_PXPu7CVt",
+        baseUrl: (window.location.protocol === "https:" && window.location.hostname && !window.location.hostname.includes("googleusercontent") ? (window.location.origin + window.location.pathname).replace(/\/$/, "") : "https://thermotrack-mpid.vercel.app")
       },
       activeTab: "dashboard",
       currentPhotoDataUrl: "",
@@ -855,6 +855,9 @@ Deno.serve(async (req) => {
         }
         const cfg = localStorage.getItem(CONFIG_KEY);
         if (cfg) state.config = { ...state.config, ...JSON.parse(cfg) };
+        if (!state.config.baseUrl || state.config.baseUrl.includes("mpid-suhu-monitor.vercel.app") || state.config.baseUrl.startsWith("null")) {
+          state.config.baseUrl = "https://thermotrack-mpid.vercel.app";
+        }
       } catch (e) {
         state.locations = structuredClone(DEFAULT_LOCATIONS);
         state.logs = buildInitialSeedLogs();
@@ -1545,7 +1548,7 @@ Deno.serve(async (req) => {
 
     // ==================== TAB 4: QR CODES ====================
     function renderQRCodes() {
-      const baseUrl = (document.getElementById("inp-base-url").value || state.config.baseUrl || "https://mpid-suhu-monitor.vercel.app").replace(/\/$/, "");
+      const baseUrl = (document.getElementById("inp-base-url").value || state.config.baseUrl || "https://thermotrack-mpid.vercel.app").replace(/\/$/, "");
       state.config.baseUrl = baseUrl;
       saveState();
 
