@@ -854,7 +854,7 @@ Deno.serve(async (req) => {
         geminiKey: "",
         // Tempel Publishable/Anon Key Supabase Anda di bawah sebelum upload ke Vercel agar QR HP otomatis auto-sync
         sbUrl: "https://qiwrzucvbcdjvhnwuygn.supabase.co",
-        sbKey: "sb_publishable_AZdqdavTHMNd0_u4UbyJkw_PXPu7CVt",
+        sbKey: "",
         baseUrl: (window.location.protocol === "https:" && window.location.hostname && !window.location.hostname.includes("googleusercontent") ? (window.location.origin + window.location.pathname).replace(/\/$/, "") : "https://thermotrack-mpid.vercel.app")
       },
       activeTab: "dashboard",
@@ -1593,11 +1593,18 @@ Deno.serve(async (req) => {
         return `<tr>${firstCell}<td class="font-semibold ${slotCls} bg-slate-50">${slot}</td>${cells}</tr>`;
       };
 
+      const shortFirstWord = (s) => {
+        const w = String(s || "").trim().split(/[\s/]+/)[0] || "";
+        return w.slice(0, 6);
+      };
+      const picLabel = shortFirstWord(loc.pic);
+
       const picCells = days.map(d => {
         if (d > daysInMonth) return `<td class="cell-na-day"></td>`;
         const anyRec = byDay[d]["15:00"] || byDay[d]["12:00"] || byDay[d]["09:00"];
         if (!anyRec && isOffDay(d)) return `<td class="cell-off"></td>`;
-        return `<td class="text-[9px] text-slate-600">${anyRec && anyRec.pic ? anyRec.pic.slice(0, 4) : ""}</td>`;
+        const picText = anyRec ? (picLabel || shortFirstWord(anyRec.pic)) : "";
+        return `<td class="text-[8px] font-medium text-slate-700">${picText}</td>`;
       }).join("");
       const ldrApproval = state.leaderApprovals[remarkKey] || null;
       const ldrNameInput = document.getElementById("rep-leader-name");
@@ -1629,14 +1636,14 @@ Deno.serve(async (req) => {
         if (ldrRevokeBtn) ldrRevokeBtn.classList.add("hidden");
       }
 
+      const ldrLabel = shortFirstWord(ldrApproval && ldrApproval.name ? ldrApproval.name : "");
       const ldrCells = days.map(d => {
         if (d > daysInMonth) return `<td class="cell-na-day"></td>`;
         const anyRec = byDay[d]["15:00"] || byDay[d]["12:00"] || byDay[d]["09:00"];
         if (!anyRec && isOffDay(d)) return `<td class="cell-off"></td>`;
-        const ldrText = anyRec
-          ? (anyRec.leader || (ldrApproval && ldrApproval.name ? ldrApproval.name : "")).slice(0, 4)
-          : "";
-        return `<td class="text-[9px] ${ldrText ? 'text-emerald-800 font-semibold' : 'text-slate-600'}">${ldrText}</td>`;
+        const fallbackLdr = anyRec && anyRec.leader && anyRec.leader.toUpperCase() !== "LDR" ? shortFirstWord(anyRec.leader) : "";
+        const ldrText = anyRec ? (ldrLabel || fallbackLdr) : "";
+        return `<td class="text-[8px] ${ldrText ? 'text-emerald-800 font-semibold' : 'text-slate-600'}">${ldrText}</td>`;
       }).join("");
 
       const tbody = `<tbody>
